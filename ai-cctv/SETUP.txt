@@ -1,0 +1,44 @@
+# AI CCTV Analytics - Ubuntu VPS Deployment
+
+## 1. Docker installation (Ubuntu)
+
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl gnupg
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+## 2. Clone/copy project and configure
+
+cd /path/to/ai-cctv
+cp env.example .env
+# Edit .env: set DATABASE_URL, RTSP_URL, POSTGRES_PASSWORD (no hardcoded passwords)
+
+## 3. Run containers
+
+docker compose up -d --build
+
+## 4. Check logs
+
+docker compose logs -f
+docker compose logs -f app
+docker compose logs -f db
+
+## 5. Restart services
+
+docker compose restart
+docker compose restart app
+
+## 6. Stop
+
+docker compose down
+
+## 7. API
+
+GET http://VPS_IP:8000/health
+GET http://VPS_IP:8000/analytics/latest
+GET http://VPS_IP:8000/analytics/count?type=person
+GET http://VPS_IP:8000/analytics/count?type=vehicle
